@@ -8,6 +8,21 @@ While the version is `0.x`, the public API may change between minor releases.
 
 ## [Unreleased]
 
+## [0.2.0]
+
+### Changed
+
+- The token ⇄ variant mapping for the kind enums (`RuleKind`, `ProxyKind`,
+  `GroupKind`, `SectionName`) is now derived with [`strum`](https://crates.io/crates/strum)
+  from a single `#[strum(serialize = "...")]` table, replacing the internal
+  `str_enum!` macro. `strum` is now a (small) required dependency.
+- **Breaking:** `<KindEnum as FromStr>::Err` changed from `core::convert::Infallible`
+  to `strum::ParseError` for `RuleKind`/`ProxyKind`/`GroupKind`/`SectionName`.
+  The inherent `parse`/`as_str`, `From<&str>`/`From<String>`, `Display`,
+  `AsRef<str>` and `PartialEq<&str>` surfaces are unchanged.
+
+[0.2.0]: https://github.com/AprilNEA/surge-profile/releases/tag/v0.2.0
+
 ## [0.1.0]
 
 Initial release.
@@ -41,5 +56,5 @@ Initial release.
   parsing, requirement, typed, and never-panic test suites, and a `cargo fuzz`
   target.
 
-[Unreleased]: https://github.com/AprilNEA/surge-profile/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/AprilNEA/surge-profile/compare/v0.2.0...HEAD
 [0.1.0]: https://github.com/AprilNEA/surge-profile/releases/tag/v0.1.0

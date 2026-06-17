@@ -7,7 +7,7 @@
 ![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-success.svg)
 
 A **lossless** parser and serializer for the [Surge](https://manual.nssurge.com/)
-proxy **profile** (configuration) format, written in safe, dependency-light Rust.
+proxy **profile** (configuration) format, written in safe, lean Rust.
 
 The Surge format has no formal specification: it is `INI`-like, but every section
 has its own per-line grammar and real-world configurations are wildly varied.
@@ -112,7 +112,9 @@ network.
 | ------- | ------- | ------ |
 | `serde` | no | derive `Serialize`/`Deserialize` for the public data model |
 
-With no features enabled the crate has **zero dependencies**.
+The only required dependency is [`strum`](https://crates.io/crates/strum), used to
+derive the token ⇄ variant mapping for the kind enums from a single source of
+truth. Enabling `serde` additionally pulls in `serde`.
 
 ## Robustness
 

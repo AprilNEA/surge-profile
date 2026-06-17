@@ -49,6 +49,23 @@ fn unknown_rule_kind_preserved() {
 }
 
 #[test]
+fn other_variant_renders_inner_string() {
+    // Regression guard: both `as_str` (borrowed) and `Display` (strum) must
+    // return the *inner* token for the `Other` fallback, not "Other".
+    let unknown = RuleKind::Other("X-NEW".to_string());
+    assert_eq!(unknown.as_str(), "X-NEW");
+    assert_eq!(unknown.to_string(), "X-NEW");
+    // Known variants still render their canonical token.
+    assert_eq!(RuleKind::DomainSuffix.as_str(), "DOMAIN-SUFFIX");
+    assert_eq!(RuleKind::DomainSuffix.to_string(), "DOMAIN-SUFFIX");
+    assert_eq!(ProxyKind::Other("brook".into()).as_str(), "brook");
+    assert_eq!(GroupKind::Other("relay".into()).to_string(), "relay");
+    assert_eq!(SectionName::Other("Panel".into()).as_str(), "Panel");
+    // An unknown rule round-trips through the typed layer with its name intact.
+    assert_eq!(Rule::parse("X-NEW, a, PROXY").to_line(), "X-NEW, a, PROXY");
+}
+
+#[test]
 fn logical_rule_keeps_parenthesized_group() {
     let rule = Rule::parse("AND, ((DOMAIN, a.com), (DEST-PORT, 80)), PROXY");
     assert_eq!(rule.kind, RuleKind::And);

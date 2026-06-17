@@ -6,46 +6,67 @@ use crate::document::Entry;
 use crate::lexer::{split_args, split_param};
 use crate::typed::FromEntryError;
 
-str_enum! {
-    /// The kind of a proxy. Unknown kinds become [`ProxyKind::Other`].
-    #[derive(Debug, Clone, PartialEq, Eq)]
-    #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
-    #[non_exhaustive]
-    pub enum ProxyKind {
-        case_insensitive: true,
-        other: "An unrecognized proxy kind, preserved verbatim.",
-        /// `direct`
-        Direct = "direct",
-        /// `reject`
-        Reject = "reject",
-        /// `ss` (Shadowsocks)
-        Shadowsocks = "ss",
-        /// `vmess`
-        Vmess = "vmess",
-        /// `vless`
-        Vless = "vless",
-        /// `trojan`
-        Trojan = "trojan",
-        /// `http`
-        Http = "http",
-        /// `https`
-        Https = "https",
-        /// `socks5`
-        Socks5 = "socks5",
-        /// `socks5-tls`
-        Socks5Tls = "socks5-tls",
-        /// `snell`
-        Snell = "snell",
-        /// `wireguard`
-        Wireguard = "wireguard",
-        /// `hysteria2`
-        Hysteria2 = "hysteria2",
-        /// `tuic`
-        Tuic = "tuic",
-        /// `external`
-        External = "external",
-    }
+/// The kind of a proxy. Unknown kinds become [`ProxyKind::Other`].
+///
+/// The token ⇄ variant mapping is defined once via `strum`; the inherent
+/// `parse`/`as_str` and the `From`/`PartialEq<&str>` conveniences are added by
+/// the `token_conversions!` helper.
+#[derive(Debug, Clone, PartialEq, Eq, strum::EnumString, strum::AsRefStr, strum::Display)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[strum(ascii_case_insensitive)]
+#[non_exhaustive]
+pub enum ProxyKind {
+    /// `direct`
+    #[strum(serialize = "direct")]
+    Direct,
+    /// `reject`
+    #[strum(serialize = "reject")]
+    Reject,
+    /// `ss` (Shadowsocks)
+    #[strum(serialize = "ss")]
+    Shadowsocks,
+    /// `vmess`
+    #[strum(serialize = "vmess")]
+    Vmess,
+    /// `vless`
+    #[strum(serialize = "vless")]
+    Vless,
+    /// `trojan`
+    #[strum(serialize = "trojan")]
+    Trojan,
+    /// `http`
+    #[strum(serialize = "http")]
+    Http,
+    /// `https`
+    #[strum(serialize = "https")]
+    Https,
+    /// `socks5`
+    #[strum(serialize = "socks5")]
+    Socks5,
+    /// `socks5-tls`
+    #[strum(serialize = "socks5-tls")]
+    Socks5Tls,
+    /// `snell`
+    #[strum(serialize = "snell")]
+    Snell,
+    /// `wireguard`
+    #[strum(serialize = "wireguard")]
+    Wireguard,
+    /// `hysteria2`
+    #[strum(serialize = "hysteria2")]
+    Hysteria2,
+    /// `tuic`
+    #[strum(serialize = "tuic")]
+    Tuic,
+    /// `external`
+    #[strum(serialize = "external")]
+    External,
+    /// An unrecognized proxy kind, preserved verbatim.
+    #[strum(default)]
+    Other(String),
 }
+
+token_conversions!(ProxyKind);
 
 impl ProxyKind {
     /// Whether this kind conventionally takes a `host, port` pair as its first

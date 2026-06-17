@@ -18,7 +18,7 @@
 //! ## Limitations
 //! `LIKE` and `MATCHES` are evaluated with simple glob matching (`*` matches any
 //! sequence, `?` any single character). Full regular expressions are not
-//! supported in this dependency-free build.
+//! supported (the crate pulls in no regex dependency).
 
 use core::cmp::Ordering;
 use core::fmt;

@@ -1,6 +1,6 @@
 [package]
 name = "surge-profile"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 rust-version = "1.74"
 description = "A lossless parser and serializer for the Surge proxy profile format"
@@ -20,6 +20,7 @@ exclude = [
 ]
 
 [dependencies]
+strum = { version = "0.28", features = ["derive"] }
 serde = { version = "1", features = ["derive"], optional = true }
 
 [features]

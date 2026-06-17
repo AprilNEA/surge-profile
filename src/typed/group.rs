@@ -6,32 +6,46 @@ use crate::document::Entry;
 use crate::lexer::{split_args, split_param};
 use crate::typed::FromEntryError;
 
-str_enum! {
-    /// The kind of a proxy group. Unknown kinds become [`GroupKind::Other`].
-    #[derive(Debug, Clone, PartialEq, Eq)]
-    #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
-    #[non_exhaustive]
-    pub enum GroupKind {
-        case_insensitive: true,
-        other: "An unrecognized group kind, preserved verbatim.",
-        /// `select`
-        Select = "select",
-        /// `url-test`
-        UrlTest = "url-test",
-        /// `fallback`
-        Fallback = "fallback",
-        /// `load-balance`
-        LoadBalance = "load-balance",
-        /// `smart`
-        Smart = "smart",
-        /// `ssid`
-        Ssid = "ssid",
-        /// `external`
-        External = "external",
-        /// `subnet`
-        Subnet = "subnet",
-    }
+/// The kind of a proxy group. Unknown kinds become [`GroupKind::Other`].
+///
+/// The token ⇄ variant mapping is defined once via `strum`; the inherent
+/// `parse`/`as_str` and the `From`/`PartialEq<&str>` conveniences are added by
+/// the `token_conversions!` helper.
+#[derive(Debug, Clone, PartialEq, Eq, strum::EnumString, strum::AsRefStr, strum::Display)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[strum(ascii_case_insensitive)]
+#[non_exhaustive]
+pub enum GroupKind {
+    /// `select`
+    #[strum(serialize = "select")]
+    Select,
+    /// `url-test`
+    #[strum(serialize = "url-test")]
+    UrlTest,
+    /// `fallback`
+    #[strum(serialize = "fallback")]
+    Fallback,
+    /// `load-balance`
+    #[strum(serialize = "load-balance")]
+    LoadBalance,
+    /// `smart`
+    #[strum(serialize = "smart")]
+    Smart,
+    /// `ssid`
+    #[strum(serialize = "ssid")]
+    Ssid,
+    /// `external`
+    #[strum(serialize = "external")]
+    External,
+    /// `subnet`
+    #[strum(serialize = "subnet")]
+    Subnet,
+    /// An unrecognized group kind, preserved verbatim.
+    #[strum(default)]
+    Other(String),
 }
+
+token_conversions!(GroupKind);
 
 /// A parsed proxy group, e.g. `Auto = url-test, A, B, url=..., interval=300`.
 #[derive(Debug, Clone, PartialEq, Eq)]

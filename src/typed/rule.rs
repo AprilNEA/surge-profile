@@ -7,64 +7,94 @@ use core::str::FromStr;
 use crate::document::Entry;
 use crate::lexer::split_args;
 
-str_enum! {
-    /// The kind of a routing rule. Unknown kinds become [`RuleKind::Other`].
-    #[derive(Debug, Clone, PartialEq, Eq)]
-    #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
-    #[non_exhaustive]
-    pub enum RuleKind {
-        case_insensitive: true,
-        other: "An unrecognized rule kind, preserved verbatim.",
-        /// `DOMAIN`
-        Domain = "DOMAIN",
-        /// `DOMAIN-SUFFIX`
-        DomainSuffix = "DOMAIN-SUFFIX",
-        /// `DOMAIN-KEYWORD`
-        DomainKeyword = "DOMAIN-KEYWORD",
-        /// `DOMAIN-SET`
-        DomainSet = "DOMAIN-SET",
-        /// `DOMAIN-WILDCARD`
-        DomainWildcard = "DOMAIN-WILDCARD",
-        /// `IP-CIDR`
-        IpCidr = "IP-CIDR",
-        /// `IP-CIDR6`
-        IpCidr6 = "IP-CIDR6",
-        /// `IP-ASN`
-        IpAsn = "IP-ASN",
-        /// `GEOIP`
-        GeoIp = "GEOIP",
-        /// `USER-AGENT`
-        UserAgent = "USER-AGENT",
-        /// `URL-REGEX`
-        UrlRegex = "URL-REGEX",
-        /// `PROCESS-NAME`
-        ProcessName = "PROCESS-NAME",
-        /// `DEST-PORT`
-        DestPort = "DEST-PORT",
-        /// `IN-PORT`
-        InPort = "IN-PORT",
-        /// `SRC-PORT`
-        SrcPort = "SRC-PORT",
-        /// `SRC-IP`
-        SrcIp = "SRC-IP",
-        /// `PROTOCOL`
-        Protocol = "PROTOCOL",
-        /// `RULE-SET`
-        RuleSet = "RULE-SET",
-        /// `SUBNET`
-        Subnet = "SUBNET",
-        /// `DEVICE-NAME`
-        DeviceName = "DEVICE-NAME",
-        /// `AND` (logical rule)
-        And = "AND",
-        /// `OR` (logical rule)
-        Or = "OR",
-        /// `NOT` (logical rule)
-        Not = "NOT",
-        /// `FINAL` (catch-all; has no matcher value)
-        Final = "FINAL",
-    }
+/// The kind of a routing rule. Unknown kinds become [`RuleKind::Other`].
+///
+/// The token ⇄ variant mapping is defined once via `strum`; the inherent
+/// `parse`/`as_str` and the `From`/`PartialEq<&str>` conveniences are added by
+/// the `token_conversions!` helper.
+#[derive(Debug, Clone, PartialEq, Eq, strum::EnumString, strum::AsRefStr, strum::Display)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[strum(ascii_case_insensitive)]
+#[non_exhaustive]
+pub enum RuleKind {
+    /// `DOMAIN`
+    #[strum(serialize = "DOMAIN")]
+    Domain,
+    /// `DOMAIN-SUFFIX`
+    #[strum(serialize = "DOMAIN-SUFFIX")]
+    DomainSuffix,
+    /// `DOMAIN-KEYWORD`
+    #[strum(serialize = "DOMAIN-KEYWORD")]
+    DomainKeyword,
+    /// `DOMAIN-SET`
+    #[strum(serialize = "DOMAIN-SET")]
+    DomainSet,
+    /// `DOMAIN-WILDCARD`
+    #[strum(serialize = "DOMAIN-WILDCARD")]
+    DomainWildcard,
+    /// `IP-CIDR`
+    #[strum(serialize = "IP-CIDR")]
+    IpCidr,
+    /// `IP-CIDR6`
+    #[strum(serialize = "IP-CIDR6")]
+    IpCidr6,
+    /// `IP-ASN`
+    #[strum(serialize = "IP-ASN")]
+    IpAsn,
+    /// `GEOIP`
+    #[strum(serialize = "GEOIP")]
+    GeoIp,
+    /// `USER-AGENT`
+    #[strum(serialize = "USER-AGENT")]
+    UserAgent,
+    /// `URL-REGEX`
+    #[strum(serialize = "URL-REGEX")]
+    UrlRegex,
+    /// `PROCESS-NAME`
+    #[strum(serialize = "PROCESS-NAME")]
+    ProcessName,
+    /// `DEST-PORT`
+    #[strum(serialize = "DEST-PORT")]
+    DestPort,
+    /// `IN-PORT`
+    #[strum(serialize = "IN-PORT")]
+    InPort,
+    /// `SRC-PORT`
+    #[strum(serialize = "SRC-PORT")]
+    SrcPort,
+    /// `SRC-IP`
+    #[strum(serialize = "SRC-IP")]
+    SrcIp,
+    /// `PROTOCOL`
+    #[strum(serialize = "PROTOCOL")]
+    Protocol,
+    /// `RULE-SET`
+    #[strum(serialize = "RULE-SET")]
+    RuleSet,
+    /// `SUBNET`
+    #[strum(serialize = "SUBNET")]
+    Subnet,
+    /// `DEVICE-NAME`
+    #[strum(serialize = "DEVICE-NAME")]
+    DeviceName,
+    /// `AND` (logical rule)
+    #[strum(serialize = "AND")]
+    And,
+    /// `OR` (logical rule)
+    #[strum(serialize = "OR")]
+    Or,
+    /// `NOT` (logical rule)
+    #[strum(serialize = "NOT")]
+    Not,
+    /// `FINAL` (catch-all; has no matcher value)
+    #[strum(serialize = "FINAL")]
+    Final,
+    /// An unrecognized rule kind, preserved verbatim.
+    #[strum(default)]
+    Other(String),
 }
+
+token_conversions!(RuleKind);
 
 impl RuleKind {
     /// Whether this kind has no matcher value (only `FINAL`).

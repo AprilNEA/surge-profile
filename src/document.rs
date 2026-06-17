@@ -248,40 +248,56 @@ pub enum Platform {
     Tvos,
 }
 
-str_enum! {
-    /// The name of a section, with an [`Other`](SectionName::Other) fallback for
-    /// names this version does not model. Section names are matched
-    /// case-sensitively, as Surge treats them.
-    #[derive(Debug, Clone, PartialEq, Eq, Hash)]
-    #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
-    #[non_exhaustive]
-    pub enum SectionName {
-        case_insensitive: false,
-        other: "An unrecognized section name, preserved verbatim.",
-        /// `[General]`
-        General = "General",
-        /// `[Replica]`
-        Replica = "Replica",
-        /// `[Proxy]`
-        Proxy = "Proxy",
-        /// `[Proxy Group]`
-        ProxyGroup = "Proxy Group",
-        /// `[Rule]`
-        Rule = "Rule",
-        /// `[Host]`
-        Host = "Host",
-        /// `[URL Rewrite]`
-        UrlRewrite = "URL Rewrite",
-        /// `[Header Rewrite]`
-        HeaderRewrite = "Header Rewrite",
-        /// `[Body Rewrite]`
-        BodyRewrite = "Body Rewrite",
-        /// `[MITM]`
-        Mitm = "MITM",
-        /// `[Script]`
-        Script = "Script",
-    }
+/// The name of a section, with an [`Other`](SectionName::Other) fallback for
+/// names this version does not model. Section names are matched
+/// case-sensitively, as Surge treats them.
+///
+/// The token ⇄ variant mapping is defined once via `strum`; the inherent
+/// `parse`/`as_str` and the `From`/`PartialEq<&str>` conveniences are added by
+/// the `token_conversions!` helper.
+#[derive(Debug, Clone, PartialEq, Eq, Hash, strum::EnumString, strum::AsRefStr, strum::Display)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[non_exhaustive]
+pub enum SectionName {
+    /// `[General]`
+    #[strum(serialize = "General")]
+    General,
+    /// `[Replica]`
+    #[strum(serialize = "Replica")]
+    Replica,
+    /// `[Proxy]`
+    #[strum(serialize = "Proxy")]
+    Proxy,
+    /// `[Proxy Group]`
+    #[strum(serialize = "Proxy Group")]
+    ProxyGroup,
+    /// `[Rule]`
+    #[strum(serialize = "Rule")]
+    Rule,
+    /// `[Host]`
+    #[strum(serialize = "Host")]
+    Host,
+    /// `[URL Rewrite]`
+    #[strum(serialize = "URL Rewrite")]
+    UrlRewrite,
+    /// `[Header Rewrite]`
+    #[strum(serialize = "Header Rewrite")]
+    HeaderRewrite,
+    /// `[Body Rewrite]`
+    #[strum(serialize = "Body Rewrite")]
+    BodyRewrite,
+    /// `[MITM]`
+    #[strum(serialize = "MITM")]
+    Mitm,
+    /// `[Script]`
+    #[strum(serialize = "Script")]
+    Script,
+    /// An unrecognized section name, preserved verbatim.
+    #[strum(default)]
+    Other(String),
 }
+
+token_conversions!(SectionName);
 
 impl Profile {
     /// Create an empty profile.
